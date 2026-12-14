@@ -54,6 +54,10 @@ const KNOBS = {
   // Exit rules, measured on the mark value of the holding over its cost.
   takeProfitMultiple: 3.0, // +200%
   stopLossMultiple: 0.4, // -60%
+  // Once a holding has nearly doubled, a deep fade from its peak is the
+  // crowd leaving; bank the remainder instead of riding it to the stop.
+  trailArmMultiple: 1.8,
+  trailFadeShare: 0.6,
   maxHoldSlots: 450,
   silentSlots: 120,
   // Slippage tolerance: generous on the way in (two slots of latency on
@@ -284,10 +288,16 @@ await runBot({
 
       const hitTarget = multiple !== null && multiple >= KNOBS.takeProfitMultiple;
       const hitStop = multiple !== null && multiple <= KNOBS.stopLossMultiple;
+      const fadedFromPeak =
+        multiple !== null &&
+        memo !== undefined &&
+        memo.peakMultiple >= KNOBS.trailArmMultiple &&
+        multiple <= memo.peakMultiple * KNOBS.trailFadeShare &&
+        multiple > 1.05;
       const heldTooLong = heldSlots >= KNOBS.maxHoldSlots;
       const goneQuiet = silentFor >= KNOBS.silentSlots;
 
-      if (hitTarget || hitStop || heldTooLong || goneQuiet) {
+      if (hitTarget || hitStop || fadedFromPeak || heldTooLong || goneQuiet) {
         orders.push({
           side: 'sell',
           mint,
