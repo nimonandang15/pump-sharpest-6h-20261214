@@ -57,7 +57,7 @@ const KNOBS = {
   // Once a holding has nearly doubled, a deep fade from its peak is the
   // crowd leaving; bank the remainder instead of riding it to the stop.
   trailArmMultiple: 1.8,
-  trailFadeShare: 0.6,
+  trailFadeShare: 0.6, // swept 0.5/0.7 on dev; 0.6 banked the most
   maxHoldSlots: 450,
   silentSlots: 120,
   // Slippage tolerance: generous on the way in (two slots of latency on
